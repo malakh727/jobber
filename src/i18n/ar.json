@@ -1,0 +1,121 @@
+{
+  "nav": {
+    "browseJobs": "تصفح الوظائف",
+    "myApplications": "طلباتي",
+    "saved": "المحفوظات"
+  },
+  "common": {
+    "loading": "جارٍ التحميل…",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "remove": "إزالة",
+    "bookmark": "حفظ",
+    "menu": "القائمة",
+    "pagination": "ترقيم الصفحات",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "switchToLightMode": "التبديل إلى الوضع الفاتح",
+    "switchToDarkMode": "التبديل إلى الوضع الداكن"
+  },
+  "mobile": {
+    "browse": "تصفح",
+    "saved": "محفوظات",
+    "profile": "الملف الشخصي"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "الصفحة التي تبحث عنها غير موجودة.",
+    "backHome": "العودة إلى تصفح الوظائف"
+  },
+  "jobs": {
+    "heroTitle": "اعثر على فرصتك القادمة",
+    "heroSubtitle": "تصفح آلاف الوظائف من كبرى الشركات",
+    "searchPlaceholder": "ابحث عن وظائف بالمسمى الوظيفي أو كلمة مفتاحية",
+    "locationPlaceholder": "الموقع",
+    "search": "بحث",
+    "allLevels": "جميع المستويات",
+    "allTypes": "جميع الأنواع",
+    "clearFilters": "مسح الفلاتر",
+    "jobsFound_zero": "لم يتم العثور على وظائف",
+    "jobsFound_one": "تم العثور على وظيفة واحدة",
+    "jobsFound_two": "تم العثور على وظيفتين",
+    "jobsFound_few": "تم العثور على {{count}} وظائف",
+    "jobsFound_many": "تم العثور على {{count}} وظيفة",
+    "jobsFound_other": "تم العثور على {{count}} وظيفة",
+    "sortBy": "ترتيب حسب:",
+    "sort": {
+      "most-relevant": "الأكثر صلة",
+      "newest": "الأحدث",
+      "salary-high-low": "الراتب: من الأعلى إلى الأقل",
+      "salary-low-high": "الراتب: من الأقل إلى الأعلى",
+      "company-az": "الشركة أ-ي"
+    },
+    "apply": "تقديم",
+    "showingRange": "عرض {{from}}–{{to}} من {{total}} وظيفة",
+    "emptyTitle": "لم يتم العثور على وظائف",
+    "emptyDescription": "حاول تعديل بحثك أو الفلاتر للعثور على ما تبحث عنه.",
+    "fallbackNotice": "تعذّر الوصول إلى الوظائف المباشرة حاليًا، لذا نعرض مجموعة صغيرة من الوظائف التجريبية بدلاً منها."
+  },
+  "apply": {
+    "applyFor": "التقديم على",
+    "at": "لدى",
+    "fullName": "الاسم الكامل",
+    "fullNamePlaceholder": "أدخل اسمك الكامل",
+    "email": "البريد الإلكتروني",
+    "emailPlaceholder": "you@example.com",
+    "phone": "رقم الهاتف",
+    "phonePlaceholder": "+962 7 0000 0000",
+    "optional": "اختياري",
+    "uploadCv": "رفع السيرة الذاتية",
+    "dropFile": "أفلت الملف هنا أو",
+    "browse": "تصفح",
+    "cvHint": "PDF أو DOCX حتى 5 ميجابايت",
+    "coverNote": "رسالة تعريفية",
+    "coverNotePlaceholder": "أخبرنا لماذا أنت مناسب لهذه الوظيفة…",
+    "submit": "إرسال الطلب",
+    "successTitle": "تم إرسال الطلب",
+    "successDescription": "تم إرسال طلبك لوظيفة {{jobTitle}} لدى {{companyName}}. ستصلك رسالة تأكيد عبر البريد الإلكتروني قريبًا.",
+    "applicationDetails": "تفاصيل الطلب",
+    "viewApplications": "عرض طلباتي",
+    "browseMore": "تصفح المزيد من الوظائف"
+  },
+  "applications": {
+    "title": "طلباتي",
+    "subtitle": "تتبّع حالة طلبات التوظيف الخاصة بك",
+    "count_zero": "لا توجد طلبات",
+    "count_one": "طلب واحد",
+    "count_two": "طلبان",
+    "count_few": "{{count}} طلبات",
+    "count_many": "{{count}} طلبًا",
+    "count_other": "{{count}} طلب",
+    "searchPlaceholder": "ابحث بالمسمى الوظيفي أو اسم الشركة…",
+    "allStatuses": "جميع الحالات",
+    "allTime": "كل الأوقات",
+    "dateRange": {
+      "last7": "آخر 7 أيام",
+      "last30": "آخر 30 يومًا",
+      "last90": "آخر 90 يومًا"
+    },
+    "all": "الكل",
+    "status": {
+      "underReview": "قيد المراجعة",
+      "interview": "مقابلة",
+      "rejected": "مرفوض",
+      "withdrawn": "مسحوب"
+    },
+    "columnPosition": "الوظيفة",
+    "columnCompany": "الشركة",
+    "columnSubmitted": "تاريخ التقديم",
+    "columnStatus": "الحالة",
+    "emptyTitle": "لا توجد طلبات بعد",
+    "emptyDescription": "ستظهر هنا الوظائف التي تقدمت إليها لتتمكن من تتبع حالتها.",
+    "noResultsTitle": "لا توجد طلبات مطابقة",
+    "noResultsDescription": "حاول تعديل بحثك أو الفلاتر للعثور على ما تبحث عنه."
+  },
+  "saved": {
+    "title": "الوظائف المحفوظة",
+    "subtitle": "الوظائف التي حفظتها لمراجعتها لاحقًا",
+    "emptyTitle": "لا توجد وظائف محفوظة بعد",
+    "emptyDescription": "احفظ الوظائف أثناء التصفح لتظهر هنا لاحقًا."
+  }
+}
