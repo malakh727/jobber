@@ -70,14 +70,14 @@
     "coverNotePlaceholder": "Tell us why you're a great fit…",
     "submit": "Submit application",
     "successTitle": "Application submitted",
-    "successDescription": "Your application for {{jobTitle}} at {{companyName}} has been sent. You'll receive a confirmation email shortly.",
+    "successDescription": "Your application for {{jobTitle}} at {{companyName}} has been saved to My Applications. This is a demo app, so nothing is sent to the employer and your CV isn't uploaded anywhere.",
     "applicationDetails": "Application details",
     "viewApplications": "View my applications",
     "browseMore": "Browse more jobs"
   },
   "applications": {
     "title": "My Applications",
-    "subtitle": "Track the status of your job applications",
+    "subtitle": "Track your job applications. In this demo, statuses are simulated.",
     "count_one": "{{count}} application",
     "count_other": "{{count}} applications",
     "searchPlaceholder": "Search by job title or company…",
