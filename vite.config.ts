@@ -6,7 +6,9 @@ import type { ProxyOptions } from 'vite'
 
 // Himalayas' API sends no Access-Control-Allow-Origin header, so the browser
 // blocks it cross-origin. Proxying same-origin sidesteps that without a
-// third-party relay (see README "Known limitations" for the production caveat).
+// third-party relay. This proxy covers `npm run dev` / `npm run preview`; in
+// production the same job is done by the Cloudflare Pages Function in
+// functions/api/himalayas/[[path]].ts — keep the two in sync.
 const himalayasProxy: ProxyOptions = {
   target: 'https://himalayas.app',
   changeOrigin: true,

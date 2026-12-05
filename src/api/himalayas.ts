@@ -1,8 +1,10 @@
 import type { EmploymentType, Job, JobFilters, Salary, WorkMode } from '@/types/job';
 import { buildHimalayasSearchQuery, EMPLOYMENT_TYPE_API_VALUES } from './queryParams';
 
-// Relative + same-origin: routed through the Vite proxy (see vite.config.ts)
-// since Himalayas' API has no CORS headers and rejects direct browser fetches.
+// Relative + same-origin: routed through the Vite proxy in dev/preview
+// (vite.config.ts) and the Pages Function in production
+// (functions/api/himalayas/[[path]].ts), since Himalayas' API has no CORS
+// headers and rejects direct browser fetches.
 const BASE_URL = '/api/himalayas';
 
 interface HimalayasJobRaw {
