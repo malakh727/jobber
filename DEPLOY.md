@@ -23,7 +23,7 @@ Before you start, merge the `cloudflare-ready` branch into `main` and push it to
 
    | Setting | Value |
    |---|---|
-   | Project name | `jobbr` (any name works; it becomes part of the `*.pages.dev` URL) |
+   | Project name | `jobber` (the live site is `https://jobber-d35.pages.dev`; see the note below the table) |
    | Production branch | `main` |
    | Framework preset | `React (Vite)` |
    | Build command | `npm run build` (the preset fills this in) |
@@ -33,7 +33,9 @@ Before you start, merge the `cloudflare-ready` branch into `main` and push it to
 
    Why `NODE_VERSION`: Vite 8 needs Node 20.19 or newer. The build image currently defaults to Node 22, which also works, but pinning 24 matches local development and keeps builds stable when that default changes. If you add or change it later under **Settings** > **Variables and Secrets**, set it for both Production and Preview.
 
-8. Click **Save and Deploy**. The first build takes a minute or two. When it finishes, the dashboard shows the site URL, `https://<project-name>.pages.dev`.
+   Cloudflare does not refuse a project name whose `pages.dev` address is already used by someone else: it quietly adds a few random characters (that is how this project got `jobber-d35.pages.dev`). After the first deploy, check the address on the project page.
+
+8. Click **Save and Deploy**. The first build takes a minute or two. When it finishes, the dashboard shows the site URL. For this project it is `https://jobber-d35.pages.dev`.
 
 Pages detects the `functions/` folder on its own. You don't need to enable anything else.
 
@@ -41,10 +43,10 @@ Free plan limits that apply: 500 builds per month, and 100,000 Function requests
 
 ## Check the deploy
 
-Replace `SITE` with your URL, for example `https://jobbr.pages.dev`.
+Replace `SITE` with your URL if it differs.
 
 ```bash
-SITE=https://jobbr.pages.dev
+SITE=https://jobber-d35.pages.dev
 
 # The app and the SPA fallback: both should print 200 and text/html
 curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "$SITE/"

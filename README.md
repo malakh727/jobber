@@ -4,7 +4,7 @@ Jobbr is a job board for remote roles. It searches live listings from Himalayas'
 
 Applying is a demo flow: applications are kept in your browser session, and nothing is sent to employers.
 
-**Live demo:** coming soon — see [DEPLOY.md](DEPLOY.md)
+**Live demo:** https://jobber-d35.pages.dev
 
 <p align="center">
   <img src="docs/screenshots/browse-desktop.png" width="49%" alt="Browse Jobs, desktop" />
