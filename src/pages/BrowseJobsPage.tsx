@@ -6,6 +6,7 @@ import { JobSearchBar } from '@/components/jobs/JobSearchBar';
 import { FilterBar } from '@/components/jobs/FilterBar';
 import { SortPills } from '@/components/jobs/SortPills';
 import { JobGrid } from '@/components/jobs/JobGrid';
+import { HimalayasCredit } from '@/components/jobs/HimalayasCredit';
 import { Pagination } from '@/components/jobs/Pagination';
 import { ApplyModal } from '@/components/apply/ApplyModal';
 import { useJobSearch } from '@/hooks/useJobSearch';
@@ -81,6 +82,8 @@ export function BrowseJobsPage() {
         />
 
         <SortPills value={filters.sort} onChange={(sort) => updateFilters({ sort })} />
+
+        {!isUsingFallback && <HimalayasCredit />}
 
         <JobGrid
           jobs={jobs}

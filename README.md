@@ -1,8 +1,8 @@
 # Jobbr
 
-Jobbr is a job board for remote roles. It searches live listings from Himalayas' public jobs API, lets you bookmark jobs, apply with a CV, and track your applications. It is fully bilingual (English/Arabic, with a mirrored RTL layout) and has a light/dark theme on both mobile and desktop.
+Jobbr is a job board for remote roles. It searches live listings from Himalayas' public jobs API, lets you bookmark jobs, links to the real application page for each one, and includes a demo application form with tracking. It is fully bilingual (English/Arabic, with a mirrored RTL layout) and has a light/dark theme on both mobile and desktop.
 
-Applying is a demo flow: applications are kept in your browser session, and nothing is sent to employers.
+**Apply on Himalayas** opens the real listing. The built-in application form is a demo: applications are kept in your browser session, and nothing is sent to employers.
 
 **Live demo:** https://jobber-d35.pages.dev
 
@@ -79,7 +79,8 @@ Implementation: Tailwind's utilities default to the dark palette (unprefixed cla
 
 ## Known limitations & things flagged along the way
 
-- **Applying is a demo.** Nothing is sent to employers and no email goes out; the success screen says so. CVs are never uploaded anywhere: only the file name is kept on the `Application` record, since there is no backend to upload to and the file name is all My Applications needs.
+- **Himalayas' API terms** require a visible credit and its own `applicationLink` for every real Apply action. `HimalayasCredit` and the card's main button cover those; keep them if you change the UI.
+- **The application form is a demo.** Nothing is sent to employers and no email goes out; the success screen says so. CVs are never uploaded anywhere: only the file name is kept on the `Application` record, since there is no backend to upload to and the file name is all My Applications needs.
 - **Application status is simulated.** There's no real review pipeline behind this app, so status is assigned once via a weighted random pick (weighted towards "Under review", since most fresh applications would still be pending) and never changes afterward. The My Applications page says statuses are simulated.
 - **The Himalayas API has no CORS headers**, so the browser can't call it directly. The app always calls same-origin `/api/himalayas/*`, which is served by a different proxy per environment, never a third-party CORS relay:
   - `npm run dev` / `npm run preview`: a Vite proxy (`vite.config.ts`).

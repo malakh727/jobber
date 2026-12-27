@@ -1,7 +1,8 @@
-import { Bookmark, MapPin } from 'lucide-react';
+import { Bookmark, ExternalLink, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { buttonClasses } from '@/components/ui/buttonClasses';
 import { formatSalary } from '@/lib/formatSalary';
 import type { Job } from '@/types/job';
 
@@ -46,9 +47,21 @@ export function JobCard({ job, isSaved = false, onToggleSave, onApply }: JobCard
         {job.tags[0] && <Badge>{job.tags[0]}</Badge>}
       </div>
 
-      <Button onClick={() => onApply?.(job)} className="mt-1">
-        {t('jobs.apply')}
-      </Button>
+      {job.applyUrl ? (
+        <div className="mt-auto flex flex-col gap-1 pt-1">
+          <a href={job.applyUrl} target="_blank" rel="noopener" className={buttonClasses()}>
+            {t('jobs.applyOnHimalayas')}
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
+          <Button variant="ghost" size="sm" onClick={() => onApply?.(job)}>
+            {t('jobs.tryDemo')}
+          </Button>
+        </div>
+      ) : (
+        <Button onClick={() => onApply?.(job)} className="mt-auto">
+          {t('jobs.tryDemo')}
+        </Button>
+      )}
     </div>
   );
 }

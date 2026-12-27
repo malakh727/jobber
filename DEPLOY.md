@@ -80,7 +80,7 @@ Then open the site in a browser:
 - Browse Jobs should say something like "121498 jobs found", with **no** banner that says "We couldn't reach live listings right now". That banner means the app fell back to bundled sample jobs (see the next section).
 - Open **Saved** and **My applications**, then reload. Each page should load directly.
 - Switch to **AR**. The layout should mirror to right-to-left.
-- Apply to a job. The success screen should say the application was saved to My Applications and that nothing is sent.
+- **Apply on Himalayas** should open the listing on himalayas.app. **Try the demo form** should open the form, and its success screen should say the application was saved to My Applications and that nothing is sent.
 
 If the proxy misbehaves, open the deployment in the dashboard and use its **Functions** tab to stream live logs.
 

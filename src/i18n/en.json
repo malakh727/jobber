@@ -46,14 +46,16 @@
       "salary-low-high": "Salary: low to high",
       "company-az": "Company A–Z"
     },
-    "apply": "Apply",
     "showingRange": "Showing {{from}}–{{to}} of {{total}} jobs",
     "emptyTitle": "No jobs found",
     "emptyDescription": "Try adjusting your search or filters to find what you're looking for.",
-    "fallbackNotice": "We couldn't reach live listings right now, so we're showing a small set of sample jobs instead."
+    "fallbackNotice": "We couldn't reach live listings right now, so we're showing a small set of sample jobs instead.",
+    "applyOnHimalayas": "Apply on Himalayas",
+    "tryDemo": "Try the demo form",
+    "listingsFrom": "Job listings from"
   },
   "apply": {
-    "applyFor": "Apply for",
+    "applyFor": "Demo application for",
     "at": "at",
     "fullName": "Full name",
     "fullNamePlaceholder": "Enter your full name",
@@ -68,12 +70,13 @@
     "cvHint": "PDF or DOCX up to 5 MB",
     "coverNote": "Cover note",
     "coverNotePlaceholder": "Tell us why you're a great fit…",
-    "submit": "Submit application",
-    "successTitle": "Application submitted",
+    "submit": "Save demo application",
+    "successTitle": "Demo application saved",
     "successDescription": "Your application for {{jobTitle}} at {{companyName}} has been saved to My Applications. This is a demo app, so nothing is sent to the employer and your CV isn't uploaded anywhere.",
     "applicationDetails": "Application details",
     "viewApplications": "View my applications",
-    "browseMore": "Browse more jobs"
+    "browseMore": "Browse more jobs",
+    "demoNotice": "This form is a demo. Nothing is sent to the employer."
   },
   "applications": {
     "title": "My Applications",

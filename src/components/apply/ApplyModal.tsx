@@ -74,7 +74,22 @@ export function ApplyModal({ job, onClose }: ApplyModalProps) {
             onBrowseMore={onClose}
           />
         ) : (
-          <ApplyForm onCancel={onClose} onSubmit={handleSubmit} />
+          <>
+            <p className="mb-4 text-sm text-dark-textMuted light:text-gray-500">
+              {t('apply.demoNotice')}{' '}
+              {job.applyUrl && (
+                <a
+                  href={job.applyUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-medium text-dark-accent underline underline-offset-2 light:text-indigo-600"
+                >
+                  {t('jobs.applyOnHimalayas')}
+                </a>
+              )}
+            </p>
+            <ApplyForm onCancel={onClose} onSubmit={handleSubmit} />
+          </>
         ))}
     </Modal>
   );

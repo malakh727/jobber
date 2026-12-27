@@ -19,6 +19,8 @@ export interface Job {
   seniority: string;
   tags: string[];
   postedAt: string;
+  // Where to really apply. Only live Himalayas jobs have one; sample jobs don't.
+  applyUrl?: string;
 }
 
 export type SortOrder =

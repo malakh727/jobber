@@ -22,6 +22,7 @@ interface HimalayasJobRaw {
   categories: string[];
   parentCategories: string[];
   pubDate: number;
+  applicationLink: string;
 }
 
 interface HimalayasResponse {
@@ -138,6 +139,7 @@ function mapJob(raw: HimalayasJobRaw): Job {
     seniority: raw.seniority[0] ?? 'Not specified',
     tags,
     postedAt: new Date(raw.pubDate * 1000).toISOString(),
+    applyUrl: raw.applicationLink,
   };
 }
 
