@@ -149,7 +149,8 @@ function wait(ms: number): Promise<void> {
 // intermittently 403 individual requests (observed in practice). Retrying
 // after backoff clears most of these; a 400 means the request itself is
 // invalid (e.g. an unrecognized country) so it returns immediately instead
-// of burning retries on something that will never succeed.
+// of burning retries on something that will never succeed. A 429 means the
+// allowance is used up, often for hours, so it isn't retried either.
 export async function searchJobs(
   filters: JobFilters,
   page: number,
@@ -165,6 +166,7 @@ export async function searchJobs(
         return { jobs: data.jobs.map(mapJob), totalCount: data.totalCount };
       }
       if (response.status === 400) return { jobs: [], totalCount: 0 };
+      if (response.status === 429) return null;
     } catch {
       // network error — fall through to retry
     }

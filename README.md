@@ -36,9 +36,9 @@ npm install
 npm run dev       # http://localhost:5173
 ```
 
-Other scripts: `npm run build` (typecheck + production build), `npm run preview` (serve the production build locally), `npm run lint`.
+Other scripts: `npm run build` (typecheck + production build), `npm run preview` (serve the production build locally), `npm run lint`, `npm test` (tests for the production proxy; needs Node 22.18+ or 24).
 
-No environment variables are required. The only external dependency is Himalayas' public jobs API, which needs no API key.
+Local development needs no environment variables. The only external dependency is Himalayas' public jobs API. It works without a key, but the deployed site should set `HIMALAYAS_API_KEY` (free, see [DEPLOY.md](DEPLOY.md#himalayas-api-key)), because the keyless allowance runs out quickly on Cloudflare's shared IPs.
 
 ## Deployment
 
@@ -83,7 +83,7 @@ Implementation: Tailwind's utilities default to the dark palette (unprefixed cla
 - **Application status is simulated.** There's no real review pipeline behind this app, so status is assigned once via a weighted random pick (weighted towards "Under review", since most fresh applications would still be pending) and never changes afterward. The My Applications page says statuses are simulated.
 - **The Himalayas API has no CORS headers**, so the browser can't call it directly. The app always calls same-origin `/api/himalayas/*`, which is served by a different proxy per environment, never a third-party CORS relay:
   - `npm run dev` / `npm run preview`: a Vite proxy (`vite.config.ts`).
-  - Production: a Cloudflare Pages Function (`functions/api/himalayas/[[path]].ts`). It applies the same lessons as the Vite proxy (header allowlist, no `Set-Cookie`), allows only `GET`, and caches successful responses at the edge for 5 minutes to ease rate limits.
+  - Production: a Cloudflare Pages Function (`functions/api/himalayas/[[path]].ts`). It applies the same lessons as the Vite proxy (header allowlist, no `Set-Cookie`), allows only `GET`, sends the API key if one is set, and caches successful responses at the edge for an hour. If Himalayas then fails or rate limits a request, it serves the last good result for up to a day.
 
   In production, requests reach Himalayas from Cloudflare's network instead of a home connection. If Himalayas' own bot protection challenges those, the app falls back to sample data (see below).
 - **Himalayas' `workMode` isn't a real field.** Himalayas is a remote-jobs board with no per-listing hybrid/on-site distinction, so every job is mapped to `Remote`. The UI supports Hybrid/On-site badges too, but those only appear in the bundled sample-data fallback, not in live data.
@@ -92,7 +92,7 @@ Implementation: Tailwind's utilities default to the dark palette (unprefixed cla
 - **Location search requires a recognized country**, not free-text substring matching. It's passed straight through to Himalayas' `country` filter, which needs an ISO code, common name, or slug. A typo or city name returns zero results rather than a soft partial match.
 - **Live data can be unavailable**, and the app is honest about it rather than hiding it. If Himalayas can't be reached after retries (rate limiting, Cloudflare bot mitigation, see below), Browse Jobs falls back to a small bundled sample dataset with a visible banner explaining why, instead of a dead error screen.
 - **Cloudflare bot protection was the single biggest time sink in building this**, and is worth documenting honestly: Himalayas sits behind Cloudflare, which intermittently issued JS challenges to requests proxied through this app even though direct `curl` calls to the same endpoint never once failed. Root-caused (not just patched around) two real, separate bugs in the proxy along the way: it was forwarding `Referer`/`Sec-Fetch-*`/`Sec-CH-UA-*` headers that made sense for the browser's connection to `localhost` but became self-contradictory once relayed to a different origin, and it was letting Himalayas' own `Set-Cookie` (a device-identity cookie feeding its bot scoring) leak into the browser's `localhost` cookie jar and get replayed on every subsequent request. Both are fixed in `vite.config.ts`, and the production Pages Function was written with the same rules from the start. What's left after those fixes is retried with backoff, and anything that still doesn't get through (which does still happen for some networks/browser combinations) degrades to the sample-data fallback rather than a broken app.
-- **No automated tests.** Verification so far has been done by driving the actual app with a headless browser rather than an automated test suite. A real test suite (component tests for the trickier pieces like `useJobSearch`'s debounce/fallback logic, an e2e smoke test for the apply flow) is the first thing I'd add next.
+- **Only the production proxy has automated tests** (`npm test`). Verification of the app itself has been done by driving the actual app with a headless browser rather than an automated test suite. A real test suite (component tests for the trickier pieces like `useJobSearch`'s debounce/fallback logic, an e2e smoke test for the apply flow) is the first thing I'd add next.
 - **No job/application detail view.** The chevron on each My Applications row and clicking through from a job card both stop at list-level information; a detail page hasn't been built yet.
 - **Bundle size warning at build time** (~510 kB main chunk, ~160 kB gzipped). Not addressed yet, since route-based code-splitting wasn't worth the complexity for an app this size, but it's the obvious next step if this grew further.
 

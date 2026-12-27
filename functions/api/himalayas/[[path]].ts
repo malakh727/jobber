@@ -22,12 +22,29 @@ const FORWARDED_REQUEST_HEADERS = ['accept', 'user-agent'] as const;
 // browsers to report this site's network errors to Himalayas' endpoint.
 const FORWARDED_RESPONSE_HEADERS = ['content-type', 'retry-after'] as const;
 
-// Search results barely move minute to minute, so a short edge cache absorbs
-// repeat queries (pagination back-and-forth, several visitors) and keeps us
-// further from Himalayas' rate limits.
-const CACHE_TTL_SECONDS = 300;
+// Himalayas caches its own responses for an hour or more, so asking again
+// sooner gains nothing. Results stay stored for a day beyond that, to be served
+// if Himalayas rate limits us or goes down.
+const FRESH_SECONDS = 60 * 60;
+const KEEP_SECONDS = 24 * 60 * 60;
+const BROWSER_CACHE_CONTROL = 'public, max-age=300';
+const FETCHED_AT_HEADER = 'X-Fetched-At';
 
-export const onRequest: PagesFunction = async (context) => {
+interface Env {
+  // Optional. Without a key, requests count against a small daily allowance
+  // that other sites on Cloudflare's shared IPs can use up. See DEPLOY.md.
+  HIMALAYAS_API_KEY?: string;
+}
+
+function fromCache(cached: Response, state: 'HIT' | 'STALE'): Response {
+  const response = new Response(cached.body, cached);
+  response.headers.delete(FETCHED_AT_HEADER);
+  response.headers.set('Cache-Control', state === 'HIT' ? BROWSER_CACHE_CONTROL : 'no-store');
+  response.headers.set('X-Proxy-Cache', state);
+  return response;
+}
+
+export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
 
   if (request.method !== 'GET') {
@@ -53,9 +70,8 @@ export const onRequest: PagesFunction = async (context) => {
   const cacheKey = new Request(upstreamUrl.toString(), { method: 'GET' });
   const cached = await cache.match(cacheKey);
   if (cached) {
-    const hit = new Response(cached.body, cached);
-    hit.headers.set('X-Proxy-Cache', 'HIT');
-    return hit;
+    const ageMs = Date.now() - Number(cached.headers.get(FETCHED_AT_HEADER));
+    if (ageMs < FRESH_SECONDS * 1000) return fromCache(cached, 'HIT');
   }
 
   const upstreamHeaders = new Headers();
@@ -65,12 +81,23 @@ export const onRequest: PagesFunction = async (context) => {
   }
   if (!upstreamHeaders.has('accept')) upstreamHeaders.set('accept', DEFAULT_ACCEPT);
   if (!upstreamHeaders.has('user-agent')) upstreamHeaders.set('user-agent', DEFAULT_USER_AGENT);
+  if (context.env.HIMALAYAS_API_KEY) {
+    upstreamHeaders.set('authorization', `Bearer ${context.env.HIMALAYAS_API_KEY}`);
+  }
 
   let upstream: Response;
   try {
     upstream = await fetch(upstreamUrl.toString(), { method: 'GET', headers: upstreamHeaders });
   } catch {
+    if (cached) return fromCache(cached, 'STALE');
     return new Response('Bad Gateway', { status: 502 });
+  }
+
+  // A 400 means the search itself is invalid, so it is passed on. Any other
+  // failure is about us or Himalayas, and an older result beats none.
+  if (!upstream.ok && upstream.status !== 400) {
+    console.error(`Himalayas answered ${upstream.status}${cached ? ', serving an older result' : ''}`);
+    if (cached) return fromCache(cached, 'STALE');
   }
 
   const responseHeaders = new Headers();
@@ -80,7 +107,7 @@ export const onRequest: PagesFunction = async (context) => {
   }
   responseHeaders.set(
     'Cache-Control',
-    upstream.status === 200 ? `public, max-age=${CACHE_TTL_SECONDS}` : 'no-store',
+    upstream.status === 200 ? BROWSER_CACHE_CONTROL : 'no-store',
   );
   responseHeaders.set('X-Proxy-Cache', 'MISS');
 
@@ -93,7 +120,10 @@ export const onRequest: PagesFunction = async (context) => {
   // Only clean 200s are cached — never a 403 challenge page, a 429, or a 400
   // for a bad filter value.
   if (upstream.status === 200) {
-    context.waitUntil(cache.put(cacheKey, response.clone()));
+    const stored = new Response(response.clone().body, response);
+    stored.headers.set('Cache-Control', `public, max-age=${FRESH_SECONDS + KEEP_SECONDS}`);
+    stored.headers.set(FETCHED_AT_HEADER, String(Date.now()));
+    context.waitUntil(cache.put(cacheKey, stored));
   }
 
   return response;

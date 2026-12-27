@@ -1,11 +1,11 @@
 # Deploying Jobbr to Cloudflare Pages
 
-Everything here fits on Cloudflare's free plan. There are no secrets, no database, and no wrangler config file: the dashboard holds the settings.
+Everything here fits on Cloudflare's free plan. There is one optional secret (the Himalayas API key), no database, and no wrangler config file: the dashboard holds the settings.
 
 ## How it works
 
 - `npm run build` produces a static single-page app in `dist/`. Cloudflare Pages serves it from its CDN.
-- The app loads jobs from same-origin `/api/himalayas/*`. In production, a Pages Function, `functions/api/himalayas/[[path]].ts`, answers that path and forwards it to `https://himalayas.app/jobs/api/*`. It is needed because Himalayas sends no CORS headers. It allows only GET, forwards only the `Accept` and `User-Agent` headers, never passes cookies back, and caches successful responses at the edge for 5 minutes.
+- The app loads jobs from same-origin `/api/himalayas/*`. In production, a Pages Function, `functions/api/himalayas/[[path]].ts`, answers that path and forwards it to `https://himalayas.app/jobs/api/*`. It is needed because Himalayas sends no CORS headers. It allows only GET, forwards only the `Accept` and `User-Agent` headers, never passes cookies back, adds the Himalayas API key if one is set, and caches successful responses at the edge for an hour. If Himalayas fails or rate limits a request, it serves the last good result for up to a day.
 - At deploy time Pages generates a `_routes.json` that runs the Function only for `/api/himalayas/*`. Every other request is a free static request.
 - There is no top-level `404.html`, so Pages answers unknown paths such as `/saved` and `/applications` with `index.html`, and React Router renders the right page. No extra routing config is needed.
 
@@ -40,6 +40,16 @@ Before you start, merge the `cloudflare-ready` branch into `main` and push it to
 Pages detects the `functions/` folder on its own. You don't need to enable anything else.
 
 Free plan limits that apply: 500 builds per month, and 100,000 Function requests per day, shared with any Workers on the same account. Only `/api/himalayas/*` counts towards the request limit; static files are free and unlimited.
+
+## Himalayas API key
+
+Without a key, Himalayas allows a small number of requests per day. On Cloudflare's shared IPs other sites appear to use that up, and the live site then gets `429 Rate limit reached` until midnight UTC. A free key gives your account its own 60 requests per minute and 10,000 per day.
+
+1. Create a key at <https://himalayas.app/signup/developer>.
+2. In the Cloudflare dashboard, open the `jobber` project, then **Settings** > **Variables and Secrets**. Add `HIMALAYAS_API_KEY` for Production, with the type **Secret**.
+3. Redeploy (**Deployments** > latest > **Retry deployment**). New values only apply to new deployments.
+
+The key is only used inside the Function and never reaches the browser. Don't commit it. To use it with `wrangler pages dev`, put `HIMALAYAS_API_KEY=...` in `.dev.vars`, which is gitignored.
 
 ## Check the deploy
 
@@ -95,13 +105,12 @@ The Vite proxy (`vite.config.ts`) and the Function (`functions/api/himalayas/[[p
 
 ## Status / needs more work
 
-- **Not deployed yet.** The Function was tested only with `wrangler pages dev`. Locally it returned live Himalayas JSON, served the repeat request from cache, and returned 405 for POST. The first real-world test is the first deploy.
-- **Himalayas may challenge requests from Cloudflare's network.** Himalayas sits behind Cloudflare bot protection itself. Requests from a Pages Function leave from Cloudflare's IP ranges, not a home connection, and may be scored differently. If they get challenged (403) or rate limited (429), the browser retries with backoff and then shows bundled sample jobs with a banner. The app keeps working, just with sample data. If this happens, check the Function logs first. Do not try to get around Himalayas' bot protection; asking Himalayas, or fetching on a schedule and storing results (for example in Workers KV), are the honest options.
+- **Himalayas rate limits requests from Cloudflare's network.** Set the [API key](#himalayas-api-key). If a request still fails and no earlier result is cached, the app shows bundled sample jobs with a banner. The Function logs the status Himalayas answered with. Do not try to get around Himalayas' bot protection.
 - **The proxy is public.** Anyone can call `/api/himalayas/*` on the site. It only allows GET, only reaches Himalayas' jobs API, and caches results, but heavy use would eat the 100,000 requests/day free quota. There is no rate limiting yet.
-- **The edge cache is per Cloudflare data center.** Visitors in different regions each cause their own upstream request. The 5-minute TTL is `CACHE_TTL_SECONDS` in the Function.
+- **The edge cache is per Cloudflare data center.** Visitors in different regions each cause their own upstream request. The one-hour freshness and one-day fallback are `FRESH_SECONDS` and `KEEP_SECONDS` in the Function.
 - **Bundle size warning.** The main JavaScript chunk is about 512 kB (158 kB gzipped), over Vite's 500 kB warning threshold. The build still succeeds. Route-level code splitting with `React.lazy` would fix it.
 - **Form validation messages are English only.** The apply form's error messages come from `src/lib/validators.ts` and are not translated, so they stay in English in the Arabic UI.
-- **No automated tests.** See the README.
+- **Only the proxy has automated tests** (`npm test`).
 - **Screenshots are slightly out of date.** Some images in `docs/screenshots/` predate recent copy changes, for example the CV upload hint in `apply-modal.png`.
 - **Pages vs Workers.** Cloudflare now suggests Workers with static assets for new projects. Pages is still supported and is the simplest free setup for a static app with one Function. Moving later would mean turning the Function into a Worker `fetch` handler.
 - **No custom domain.** The site is on `*.pages.dev` only. You can add a domain later under the project's **Custom domains** tab.
